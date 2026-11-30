@@ -1,0 +1,10 @@
+<div class="gauge">
+  {% for tick in stats.ticks %}
+    <span class="gauge__tick{% if tick.on %} gauge__tick--{{ tick.tone }}{% endif %}"
+          style="transform: rotate({{ tick.angle }}deg) translateY(-78px)"></span>
+  {% endfor %}
+  <div class="gauge__center">
+    <strong>{{ stats.overall }}%</strong>
+    <span>complete</span>
+  </div>
+</div>

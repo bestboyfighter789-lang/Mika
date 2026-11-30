@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete task · {{ project.name }}{% endblock %}
+
+{% block main %}
+<div class="confirm">
+  <div class="panel__card">
+    <h1 class="confirm__title">Delete “{{ task.title }}”?</h1>
+    <p class="confirm__text">{{ task.time_range }} · {{ task.date|date:"l, M j" }} · {{ task.get_status_display }}. This cannot be undone.</p>
+    <form method="post" class="confirm__actions">
+      {% csrf_token %}
+      <a class="btn btn--ghost" href="{% url 'task_edit' project.pk task.pk %}">Keep task</a>
+      <button class="btn btn--danger" type="submit">Delete task</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

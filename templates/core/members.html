@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Members · {{ project.name }}{% endblock %}
+
+{% block main %}
+<header class="topbar">
+  <div class="topbar__lead">
+    <a class="backlink" href="{% url 'board' project.pk %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg>
+      {{ project.name }}
+    </a>
+    <h1 class="greeting greeting--sm">Members</h1>
+    <p class="greeting__sub">{{ memberships|length }} member{{ memberships|length|pluralize }} in this project</p>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page__main">
+    <section class="panel__card">
+      <ul class="memberlist">
+        {% for membership in memberships %}
+          <li class="memberrow">
+            <span class="avatar avatar--lg avatar--{{ membership.user|avatar_tone }}">{{ membership.user|initials }}</span>
+            <span class="memberrow__who">
+              <span class="memberrow__name">{{ membership.user.get_full_name|default:membership.user.username }}</span>
+              <span class="memberrow__meta">@{{ membership.user.username }}{% if membership.user.email %} · {{ membership.user.email }}{% endif %}</span>
+            </span>
+            {% if membership.role == 'owner' %}
+              <span class="chip chip--soft">Owner</span>
+            {% endif %}
+            {% if can_manage and membership.user_id != project.owner_id %}
+              <form method="post" action="{% url 'member_remove' project.pk membership.user_id %}">
+                {% csrf_token %}
+                <button class="btn btn--ghost btn--sm" type="submit">Remove</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if can_manage %}
+      <section class="panel__card panel__card--form">
+        <h2 class="panel__label">Danger zone</h2>
+        <p class="panel__hint">Deleting the project removes every task in it.</p>
+        <a class="btn btn--danger" href="{% url 'project_delete' project.pk %}">Delete project</a>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="page__side">
+    <section class="panel__card">
+      <h3 class="panel__label">Invite people</h3>
+      <p class="panel__hint">Share this code. Anyone with an account can join from the projects page.</p>
+      <p class="invitecode">{{ project.invite_code }}</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

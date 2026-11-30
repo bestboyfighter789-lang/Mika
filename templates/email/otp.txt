@@ -1,0 +1,11 @@
+Hi {{ user.username }},
+
+Your Mika verification code is:
+
+    {{ code }}
+
+It expires in {{ ttl_minutes }} minutes and can only be used once.
+
+If you didn't sign up for Mika, you can ignore this email.
+
+- Mika

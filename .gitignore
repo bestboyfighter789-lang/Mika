@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+
+# Secrets — never commit these
+.env
+
+# Environments
+.venv/
+venv/
+
+# Local build tool (111 MB, downloaded once — see README)
+.tools/tailwindcss.exe
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Collected static files
+staticfiles/
+
+# Logs
+*.log

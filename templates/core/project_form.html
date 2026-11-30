@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}New project · Mika{% endblock %}
+
+{% block main %}
+<header class="topbar">
+  <div class="topbar__lead">
+    <a class="backlink" href="{% url 'project_list' %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg>
+      Projects
+    </a>
+    <h1 class="greeting greeting--sm">New project</h1>
+    <p class="greeting__sub">You become the owner. Invite people with the code afterwards.</p>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page__main">
+    <section class="panel__card panel__card--form">
+      <form method="post" class="form">
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="form__error">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+          {% include "partials/_field.html" with field=field %}
+        {% endfor %}
+        <div class="form__actions">
+          <a class="btn btn--ghost" href="{% url 'project_list' %}">Cancel</a>
+          <button class="btn btn--primary" type="submit">Create project</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

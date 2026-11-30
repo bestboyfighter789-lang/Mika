@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Projects · Mika{% endblock %}
+
+{% block main %}
+<header class="topbar">
+  <div>
+    <h1 class="greeting">{{ greeting }}, {{ request.user.username }} <span class="greeting__wave">👋</span></h1>
+    <p class="greeting__sub">{{ projects|length }} project{{ projects|length|pluralize }} · pick one to open its week</p>
+  </div>
+  <div class="topbar__actions">
+    <a class="btn btn--primary" href="{% url 'project_create' %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add project
+    </a>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page__main">
+    {% if projects %}
+      <ul class="projectlist">
+        {% for project in projects %}
+          <li>
+            <a class="projectcard" href="{% url 'board' project.pk %}">
+              <div class="projectcard__top">
+                <span class="projectcard__mark"></span>
+                <div>
+                  <h2>{{ project.name }}</h2>
+                  <p>{{ project.tasks.count }} task{{ project.tasks.count|pluralize }} · {{ project.member_count }} member{{ project.member_count|pluralize }}</p>
+                </div>
+                <span class="projectcard__pct">{{ project.progress }}%</span>
+              </div>
+              <div class="bar"><span class="bar__fill" style="width: {{ project.progress }}%"></span></div>
+              <div class="projectcard__foot">
+                {% with users=project.memberships.all %}
+                  <span class="avatar-stack avatar-stack--sm">
+                    {% for m in users|slice:":3" %}
+                      <span class="avatar avatar--{{ m.user|avatar_tone }}">{{ m.user|initials }}</span>
+                    {% endfor %}
+                    {% with extra=users|overflow:3 %}{% if extra %}<span class="avatar avatar--more">+{{ extra }}</span>{% endif %}{% endwith %}
+                  </span>
+                {% endwith %}
+                <span class="projectcard__owner">{{ project.owner.username }}{% if project.owner_id == request.user.id %} · you{% endif %}</span>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">
+        <h2 class="empty__title">No projects yet</h2>
+        <p class="empty__text">Create your first project, or join one with an invite code.</p>
+        <a class="btn btn--primary" href="{% url 'project_create' %}">Add project</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="page__side">
+    <section class="panel__card">
+      <h3 class="panel__label">Join a project</h3>
+      <p class="panel__hint">Ask a teammate for the 8-character invite code.</p>
+      <form method="post" action="{% url 'project_join' %}" class="form form--tight">
+        {% csrf_token %}
+        {{ join_form.invite_code }}
+        <button class="btn btn--soft btn--block" type="submit">Join</button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

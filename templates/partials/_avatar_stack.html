@@ -1,0 +1,9 @@
+{% load ui %}
+<div class="avatar-stack avatar-stack--{{ size|default:'sm' }}">
+  {% for member in users|slice:":3" %}
+    <span class="avatar avatar--{{ member|avatar_tone }}" title="{{ member.get_full_name|default:member.username }}">{{ member|initials }}</span>
+  {% endfor %}
+  {% with extra=users|overflow:3 %}
+    {% if extra %}<span class="avatar avatar--more">+{{ extra }}</span>{% endif %}
+  {% endwith %}
+</div>

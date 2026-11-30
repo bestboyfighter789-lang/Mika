@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in · Mika{% endblock %}
+{% block body_class %}body--auth{% endblock %}
+
+{% block shell %}
+<div class="auth">
+  <div class="auth__card">
+    <div class="auth__brand"><span class="rail__mark"></span><span>Mika</span></div>
+    {% include "partials/_messages.html" %}
+    <h1 class="auth__title">Welcome back</h1>
+    <p class="auth__sub">Sign in to see your team's week.</p>
+
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <p class="form__error">{{ error }}</p>
+      {% endfor %}
+      {% for field in form %}
+        {% include "partials/_field.html" with field=field %}
+      {% endfor %}
+      <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+    </form>
+
+    <p class="auth__foot">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

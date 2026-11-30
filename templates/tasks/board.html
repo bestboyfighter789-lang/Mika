@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}{{ project.name }} · Mika{% endblock %}
+
+{% block main %}
+<header class="topbar">
+  <div class="topbar__lead">
+    <h1 class="greeting">{{ greeting }}, {{ request.user.username }} <span class="greeting__wave">👋</span></h1>
+    <p class="greeting__sub">{{ project.name }} · {{ stats.total }} task{{ stats.total|pluralize }} · {{ stats.done }} done</p>
+  </div>
+
+  <div class="topbar__actions">
+    <a class="btn btn--primary" href="{% url 'task_create' project.pk %}?week={{ week_start|date:"Y-m-d" }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New task
+    </a>
+
+    <details class="menu">
+      <summary class="icon-btn" title="Switch project">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h11M4 12h16M4 17h7"/>
+        </svg>
+      </summary>
+      <div class="menu__list">
+        <p class="menu__label">Projects</p>
+        {% for pid, pname in nav_projects %}
+          <a class="menu__item {% if pid == project.pk %}is-current{% endif %}" href="{% url 'board' pid %}">{{ pname }}</a>
+        {% endfor %}
+        <div class="menu__sep"></div>
+        <a class="menu__item" href="{% url 'project_list' %}">All projects</a>
+        <a class="menu__item" href="{% url 'project_create' %}">Add project</a>
+      </div>
+    </details>
+
+    <a class="icon-btn" href="{% url 'project_members' project.pk %}" title="Members">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="8" r="3.2"/><path d="M3.4 19.4c0-3 2.5-4.9 5.6-4.9s5.6 1.9 5.6 4.9"/>
+        <path d="M16 5.6a3.2 3.2 0 0 1 0 6M18 14.6c1.7.5 2.7 1.9 2.7 4"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<div class="weekbar">
+  <div class="weekbar__left">
+    <span class="pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+      {{ week_start|date:"M j" }} – {{ week_end|date:"M j, Y" }}
+    </span>
+    {% if is_current_week %}<span class="chip chip--soft">This week</span>{% endif %}
+  </div>
+
+  <nav class="weeknav">
+    <a class="icon-btn icon-btn--sm" href="?week={{ prev_week }}" aria-label="Previous week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg>
+    </a>
+    <a class="btn btn--ghost btn--sm" href="?week={{ this_week }}">Today</a>
+    <a class="icon-btn icon-btn--sm" href="?week={{ next_week }}" aria-label="Next week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+</div>
+
+<div class="content">
+  <section class="board">
+    <div class="board__head">
+      <div class="board__gutter-cell"></div>
+      {% for col in columns %}
+        <div class="board__day{% if col.is_today %} is-today{% endif %}">
+          <span class="board__weekday">{{ col.weekday }}</span>
+          <span class="board__daynum">{{ col.day_number }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="board__body">
+      <div class="board__gutter">
+        {% for hour in hours %}
+          <span class="board__hour" style="top: {{ hour.top }}%">{{ hour.label }}</span>
+        {% endfor %}
+      </div>
+
+      {% if week_empty %}
+        <div class="board__empty">
+          <strong>Nothing scheduled this week</strong>
+          <span>Use “New task” to drop something onto the grid.</span>
+        </div>
+      {% endif %}
+
+      {% for col in columns %}
+        <div class="board__col{% if col.is_today %} is-today{% endif %}">
+          {% for block in col.blocks %}
+            <div class="task-slot" style="top:{{ block.top }}%;height:{{ block.height }}%;left:{{ block.left }}%;width:{{ block.width }}%">
+              <a class="task-card task-card--{{ block.task.discipline.color }}{% if block.task.status == 'done' %} is-done{% endif %}{% if block.height < 6 %} task-card--tiny{% elif block.height <= 10.5 or block.columns > 1 %} task-card--compact{% endif %}"
+                 href="{% url 'task_edit' project.pk block.task.pk %}"
+                 title="{{ block.task.title }} · {{ block.task.time_range }} · {{ block.task.get_status_display }}">
+                <span class="task-card__cat">{{ block.task.discipline.name }}</span>
+                <span class="task-card__title">{{ block.task.title }}</span>
+                <span class="task-card__foot">
+                  <span class="task-card__time">{{ block.task.time_range }}</span>
+                  {% include "partials/_avatar_stack.html" with users=block.task.assignees.all %}
+                </span>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="panel">
+    <section class="panel__card">
+      <div class="panel__row">
+        <h2 class="panel__title">Overall progress</h2>
+        <span class="panel__badge">{{ stats.overall }}%</span>
+      </div>
+      {% include "partials/_gauge.html" %}
+      <p class="panel__caption">
+        {% if stats.overall >= 90 %}Nearly complete
+        {% elif stats.overall >= 60 %}Well underway
+        {% elif stats.overall > 0 %}Just getting started
+        {% else %}Nothing started yet{% endif %}
+      </p>
+
+      <div class="panel__divider"></div>
+
+      <h3 class="panel__label">In progress</h3>
+      <ul class="proglist">
+        {% for row in stats.rows %}
+          <li class="proglist__item">
+            <span class="ring ring--{{ row.discipline.color }}">
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle class="ring__bg" cx="20" cy="20" r="16"/>
+                <circle class="ring__fg" cx="20" cy="20" r="16" pathLength="100"
+                        stroke-dasharray="{{ row.progress }} 100" transform="rotate(-90 20 20)"/>
+              </svg>
+              <span class="ring__val">{{ row.progress }}</span>
+            </span>
+            <span class="proglist__text">
+              <span class="proglist__name">{{ row.discipline.name }}</span>
+              <span class="proglist__task">{% if row.active %}{{ row.active.title }}{% else %}All caught up{% endif %}</span>
+            </span>
+          </li>
+        {% empty %}
+          <li class="proglist__empty">Add a task to see progress here.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel__card">
+      <div class="panel__row">
+        <h3 class="panel__label">Members</h3>
+        <a class="panel__link" href="{% url 'project_members' project.pk %}">Manage</a>
+      </div>
+      <div class="members">
+        {% for membership in stats.memberships %}
+          <span class="avatar avatar--lg avatar--{{ membership.user|avatar_tone }}" title="{{ membership.user.username }}">{{ membership.user|initials }}</span>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

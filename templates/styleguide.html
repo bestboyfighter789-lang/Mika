@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Styleguide · Mika{% endblock %}
+
+{% block main %}
+<header class="topbar">
+  <div class="topbar__lead">
+    <h1 class="greeting greeting--sm">Styleguide</h1>
+    <p class="greeting__sub">Every token and component, so nothing drifts.</p>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page__main">
+
+    <section class="panel__card">
+      <h2 class="panel__label">Pastel fills</h2>
+      <div class="sg-swatches">
+        <span class="sg-swatch sg-swatch--green">green</span>
+        <span class="sg-swatch sg-swatch--pink">pink</span>
+        <span class="sg-swatch sg-swatch--yellow">yellow</span>
+        <span class="sg-swatch sg-swatch--blue">blue</span>
+        <span class="sg-swatch sg-swatch--purple">purple</span>
+        <span class="sg-swatch sg-swatch--orange">orange</span>
+      </div>
+    </section>
+
+    <section class="panel__card">
+      <h2 class="panel__label">Type scale</h2>
+      <div class="sg-type">
+        <p style="font-size:27px;font-weight:700;letter-spacing:-.02em">Greeting · 27 / 700</p>
+        <p style="font-size:22px;font-weight:700;letter-spacing:-.02em">Page title · 22 / 700</p>
+        <p style="font-size:15px;font-weight:700">Card title · 15 / 700</p>
+        <p style="font-size:13.5px;font-weight:600">Body strong · 13.5 / 600</p>
+        <p style="font-size:13px">Body · 13 / 400</p>
+        <p style="font-size:11.5px;color:var(--ink-muted)">Meta · 11.5 / 400 muted</p>
+        <p style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-muted)">Section label · 11 / 700</p>
+      </div>
+    </section>
+
+    <section class="panel__card">
+      <h2 class="panel__label">Spacing scale</h2>
+      <div class="sg-space">
+        {% for step in "123456789" %}
+          <div class="sg-space__row"><code>--s-{{ step }}</code><span class="sg-space__bar" style="width: var(--s-{{ step }})"></span></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel__card">
+      <h2 class="panel__label">Buttons &amp; chips</h2>
+      <div class="sg-row">
+        <button class="btn btn--primary" type="button">Primary</button>
+        <button class="btn btn--ghost" type="button">Ghost</button>
+        <button class="btn btn--soft" type="button">Soft</button>
+        <button class="btn btn--danger" type="button">Danger</button>
+        <span class="chip chip--soft">Chip</span>
+        <span class="pill">Pill</span>
+      </div>
+    </section>
+
+    <section class="panel__card">
+      <h2 class="panel__label">Cards</h2>
+      <div class="sg-cards">
+        {% for discipline in disciplines %}
+          <a class="task-card task-card--{{ discipline.color }}" style="height:104px" href="#">
+            <span class="task-card__cat">{{ discipline.name }}</span>
+            <span class="task-card__title">Adjust typography scale across mobile pages</span>
+            <span class="task-card__foot">
+              <span class="task-card__time">09:00–10:30</span>
+              <span class="avatar-stack">
+                <span class="avatar avatar--rose">SL</span>
+                <span class="avatar avatar--sky">MT</span>
+              </span>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
